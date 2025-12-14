@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Voyages - Gestion de Voyages{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-globe-americas"></i> Mes Voyages</h1>
+    <a href="{{ url_for('voyage.add_voyage') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Ajouter un voyage
+    </a>
+</div>
+
+{% if voyages %}
+<div class="stats-container">
+    <div class="stat-card">
+        <i class="fas fa-map-marked-alt"></i>
+        <div class="stat-info">
+            <h3>{{ voyages|length }}</h3>
+            <p>Total Voyages</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-clock"></i>
+        <div class="stat-info">
+            <h3>{{ voyages|selectattr('statut', 'equalto', 'planifié')|list|length }}</h3>
+            <p>Planifiés</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-plane"></i>
+        <div class="stat-info">
+            <h3>{{ voyages|selectattr('statut', 'equalto', 'en cours')|list|length }}</h3>
+            <p>En Cours</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <i class="fas fa-check-circle"></i>
+        <div class="stat-info">
+            <h3>{{ voyages|selectattr('statut', 'equalto', 'terminé')|list|length }}</h3>
+            <p>Terminés</p>
+        </div>
+    </div>
+</div>
+
+<div class="voyages-grid">
+    {% for voyage in voyages %}
+    <div class="voyage-card" data-statut="{{ voyage.statut }}">
+        <div class="voyage-header">
+            <div class="voyage-destination">
+                <h3><i class="fas fa-map-marker-alt"></i> {{ voyage.destination }}</h3>
+                <p class="voyage-pays"><i class="fas fa-flag"></i> {{ voyage.pays }}</p>
+            </div>
+            <span class="badge badge-{{ voyage.statut }}">{{ voyage.statut }}</span>
+        </div>
+        
+        <div class="voyage-body">
+            <div class="voyage-dates">
+                <div class="date-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                        <small>Départ</small>
+                        <strong>{{ voyage.date_depart.strftime('%d/%m/%Y') }}</strong>
+                    </div>
+                </div>
+                <div class="date-separator">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="date-item">
+                    <i class="fas fa-calendar-check"></i>
+                    <div>
+                        <small>Retour</small>
+                        <strong>{{ voyage.date_retour.strftime('%d/%m/%Y') }}</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="voyage-budget">
+                <i class="fas fa-euro-sign"></i>
+                <span>Budget: <strong>{{ "{:,.2f}".format(voyage.budget) }} €</strong></span>
+            </div>
+            
+            {% if voyage.description %}
+            <div class="voyage-description">
+                <p>{{ voyage.description[:100] }}{% if voyage.description|length > 100 %}...{% endif %}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="voyage-footer">
+            <a href="{{ url_for('voyage.edit_voyage', id=voyage.id) }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <form method="POST" action="{{ url_for('voyage.delete_voyage', id=voyage.id) }}" 
+                  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce voyage ?');" style="display: inline;">
+                <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i> Supprimer
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-suitcase-rolling"></i>
+    <h2>Aucun voyage enregistré</h2>
+    <p>Commencez à planifier votre prochaine aventure !</p>
+    <a href="{{ url_for('voyage.add_voyage') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-plus"></i> Créer mon premier voyage
+    </a>
+</div>
+{% endif %}
+{% endblock %}

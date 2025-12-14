@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{% if voyage %}Modifier{% else %}Ajouter{% endif %} un Voyage{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-{% if voyage %}edit{% else %}plus-circle{% endif %}"></i>
+        {% if voyage %}Modifier le voyage{% else %}Ajouter un nouveau voyage{% endif %}
+    </h1>
+</div>
+
+<div class="form-container">
+    <form method="POST" class="voyage-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="destination">
+                    <i class="fas fa-map-marker-alt"></i> Destination
+                </label>
+                <input type="text" 
+                       id="destination" 
+                       name="destination" 
+                       class="form-control" 
+                       value="{% if voyage %}{{ voyage.destination }}{% endif %}"
+                       required 
+                       placeholder="Ex: Paris, Tokyo, New York...">
+            </div>
+            
+            <div class="form-group">
+                <label for="pays">
+                    <i class="fas fa-flag"></i> Pays
+                </label>
+                <input type="text" 
+                       id="pays" 
+                       name="pays" 
+                       class="form-control" 
+                       value="{% if voyage %}{{ voyage.pays }}{% endif %}"
+                       required 
+                       placeholder="Ex: France, Japon, États-Unis...">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_depart">
+                    <i class="fas fa-calendar-alt"></i> Date de départ
+                </label>
+                <input type="date" 
+                       id="date_depart" 
+                       name="date_depart" 
+                       class="form-control" 
+                       value="{% if voyage %}{{ voyage.date_depart.strftime('%Y-%m-%d') }}{% endif %}"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="date_retour">
+                    <i class="fas fa-calendar-check"></i> Date de retour
+                </label>
+                <input type="date" 
+                       id="date_retour" 
+                       name="date_retour" 
+                       class="form-control" 
+                       value="{% if voyage %}{{ voyage.date_retour.strftime('%Y-%m-%d') }}{% endif %}"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="budget">
+                    <i class="fas fa-euro-sign"></i> Budget (€)
+                </label>
+                <input type="number" 
+                       id="budget" 
+                       name="budget" 
+                       class="form-control" 
+                       value="{% if voyage %}{{ voyage.budget }}{% endif %}"
+                       step="0.01" 
+                       min="0" 
+                       required 
+                       placeholder="Ex: 1500.00">
+            </div>
+            
+            <div class="form-group">
+                <label for="statut">
+                    <i class="fas fa-info-circle"></i> Statut
+                </label>
+                <select id="statut" name="statut" class="form-control" required>
+                    <option value="planifié" {% if voyage and voyage.statut == 'planifié' %}selected{% endif %}>
+                        Planifié
+                    </option>
+                    <option value="en cours" {% if voyage and voyage.statut == 'en cours' %}selected{% endif %}>
+                        En cours
+                    </option>
+                    <option value="terminé" {% if voyage and voyage.statut == 'terminé' %}selected{% endif %}>
+                        Terminé
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">
+                <i class="fas fa-align-left"></i> Description
+            </label>
+            <textarea id="description" 
+                      name="description" 
+                      class="form-control" 
+                      rows="5" 
+                      placeholder="Décrivez votre voyage, les activités prévues, les lieux à visiter...">{% if voyage %}{{ voyage.description }}{% endif %}</textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('voyage.index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {% if voyage %}Mettre à jour{% else %}Enregistrer{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Validation des dates
+    document.getElementById('date_depart').addEventListener('change', function() {
+        document.getElementById('date_retour').min = this.value;
+    });
+    
+    document.getElementById('date_retour').addEventListener('change', function() {
+        const dateDepart = document.getElementById('date_depart').value;
+        if (dateDepart && this.value < dateDepart) {
+            alert('La date de retour ne peut pas être antérieure à la date de départ');
+            this.value = '';
+        }
+    });
+</script>
+{% endblock %}
